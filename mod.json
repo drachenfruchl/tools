@@ -7,9 +7,28 @@
 		{
 			"Path": "tools.nut",
 			"RunOn": "( CLIENT || UI )"
+		},
+		{
+			"Path": "MSChainloader.nut",
+			"RunOn": "UI",
+			"UICallback": {
+				"After": "MSChainloader_Init"
+			}
+		},
+		{
+			"Path": "charchain.nut",
+			"RunOn": "CLIENT",
+			"ClientCallback": {
+				"Before": "CChain_Init"
+			}
 		}
 	],
 	"ConVars": [
+		{
+			"Name": "cv_tools_printLogos",
+			"DefaultValue": "1",
+			"Flags": 16777216
+		},
 		{
 			"Name": "dtool_onlineFriends",
 			"DefaultValue": ""
@@ -22,5 +41,8 @@
 			"Name": "dtool_partyMembers",
 			"DefaultValue": ""
 		}
-	]
+	],
+	"Dependencies": {
+		"HAS_OS_RESTORATION": "Nachos.OS_Restoration_V2"
+	}
 }

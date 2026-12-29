@@ -2,6 +2,13 @@ untyped
 globalize_all_functions
 
 #if UI
+global struct DPrintData
+{
+    string title
+    var color = < 255, 255, 255 >
+    bool allocconsole = false
+}
+
 array<FriendsData> function GetSeperateFriendsData(){
 	CommunityFriendsWithPresence friendInfo = GetFriendInfoAndPresence()
 
@@ -115,6 +122,47 @@ string function dtool_RGBtoHEX( vector RGB ){
     return HEX
 }
 
+int function dtool_HEXDigit( string digit ){
+    array<string> HEXVALUES = [ "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F" ]
+    var index = HEXVALUES.find( digit )
+
+    if ( index == null )
+        return -1
+
+    return expect int( index )
+}
+
+vector function dtool_HEXtoRGB( string HEX ){
+    HEX = HEX.toupper()
+
+    if ( HEX.len() > 0 && HEX.slice( 0, 1 ) == "#" )
+        HEX = HEX.slice( 1, HEX.len() )
+
+    if ( HEX.len() == 3 )
+        HEX = HEX.slice( 0, 1 ) + HEX.slice( 0, 1 ) +
+              HEX.slice( 1, 2 ) + HEX.slice( 1, 2 ) +
+              HEX.slice( 2, 3 ) + HEX.slice( 2, 3 )
+
+    if ( HEX.len() != 6 )
+        return < 0, 0, 0 >
+
+    int r1 = dtool_HEXDigit( HEX.slice( 0, 1 ) )
+    int r2 = dtool_HEXDigit( HEX.slice( 1, 2 ) )
+    int g1 = dtool_HEXDigit( HEX.slice( 2, 3 ) )
+    int g2 = dtool_HEXDigit( HEX.slice( 3, 4 ) )
+    int b1 = dtool_HEXDigit( HEX.slice( 4, 5 ) )
+    int b2 = dtool_HEXDigit( HEX.slice( 5, 6 ) )
+
+    if ( r1 < 0 || r2 < 0 || g1 < 0 || g2 < 0 || b1 < 0 || b2 < 0 )
+        return < 0, 0, 0 >
+
+    return <
+        r1 * 16 + r2,
+        g1 * 16 + g2,
+        b1 * 16 + b2
+    >
+}
+
 vector function dtool_lerp( float cur, float max, vector v_start, vector v_end ){
     float t = cur / max
     t = clamp( t, 0.0, 1.0 )
@@ -180,6 +228,23 @@ string function dtool_rainbowModText( string text ){
 	}
 	return result
 }
+
+void function dtool_debugPrint( DPrintData DPD, var thing ){
+    string title = DPD.title
+
+    switch( typeof( DPD.color ) ){
+        case "vector":
+            break
+        case "string":
+            DPD.color = dtool_HEXtoRGB( string( DPD.color ) )
+            break
+        default:
+            return
+    }
+
+    string ANSI = format( "\x1b[38;2;%i;%i;%im", DPD.color.x, DPD.color.y, DPD.color.z )
+    print( format( "%s[%s] %s", ( DPD.allocconsole ? ANSI : "" ), title, string( thing ) ) )
+}
 #elseif CLIENT
 global struct LogoData
 {
@@ -188,10 +253,154 @@ global struct LogoData
     vector color_end = < -1, -1, -1 >
 }
 
+global struct DPrintData
+{
+    string title
+    var color = < 255, 255, 255 >
+    bool allocconsole = false
+}
+
 global struct KeyStates
 {
     bool HAS_TOGGLED = false
     bool TOGGLING = false
+}
+
+table<int, string> BTN_NAMES = {
+    [0]   = "KEY_0",                        [1]   = "KEY_1",
+    [2]   = "KEY_2",                        [3]   = "KEY_3",
+    [4]   = "KEY_4",                        [5]   = "KEY_5",
+    [6]   = "KEY_6",                        [7]   = "KEY_7",
+    [8]   = "KEY_8",                        [9]   = "KEY_9",
+    [10]  = "KEY_A",                        [11]  = "KEY_B",
+    [12]  = "KEY_C",                        [13]  = "KEY_D",
+    [14]  = "KEY_E",                        [15]  = "KEY_F",
+    [16]  = "KEY_G",                        [17]  = "KEY_H",
+    [18]  = "KEY_I",                        [19]  = "KEY_J",
+    [20]  = "KEY_K",                        [21]  = "KEY_L",
+    [22]  = "KEY_M",                        [23]  = "KEY_N",
+    [24]  = "KEY_O",                        [25]  = "KEY_P",
+    [26]  = "KEY_Q",                        [27]  = "KEY_R",
+    [28]  = "KEY_S",                        [29]  = "KEY_T",
+    [30]  = "KEY_U",                        [31]  = "KEY_V",
+    [32]  = "KEY_W",                        [33]  = "KEY_X",
+    [34]  = "KEY_Y",                        [35]  = "KEY_Z",
+    [36]  = "KEY_PAD_0",                    [37]  = "KEY_PAD_1",
+    [38]  = "KEY_PAD_2",                    [39]  = "KEY_PAD_3",
+    [40]  = "KEY_PAD_4",                    [41]  = "KEY_PAD_5",
+    [42]  = "KEY_PAD_6",                    [43]  = "KEY_PAD_7",
+    [44]  = "KEY_PAD_8",                    [45]  = "KEY_PAD_9",
+    [46]  = "KEY_PAD_DIVIDE",               [47]  = "KEY_PAD_MULTIPLY",
+    [48]  = "KEY_PAD_MINUS",                [49]  = "KEY_PAD_PLUS",
+    [50]  = "KEY_PAD_ENTER",                [51]  = "KEY_PAD_DECIMAL",
+    [52]  = "KEY_LBRACKET",                 [53]  = "KEY_RBRACKET",
+    [54]  = "KEY_SEMICOLON",                [55]  = "KEY_APOSTROPHE",
+    [56]  = "KEY_BACKQUOTE",                [57]  = "KEY_COMMA",
+    [58]  = "KEY_PERIOD",                   [59]  = "KEY_SLASH",
+    [60]  = "KEY_BACKSLASH",                [61]  = "KEY_MINUS",
+    [62]  = "KEY_EQUAL",                    [63]  = "KEY_ENTER",
+    [64]  = "KEY_SPACE",                    [65]  = "KEY_BACKSPACE",
+    [66]  = "KEY_TAB",                      [67]  = "KEY_CAPSLOCK",
+    [68]  = "KEY_NUMLOCK",                  [69]  = "KEY_ESCAPE",
+    [70]  = "KEY_SCROLLLOCK",               [71]  = "KEY_INSERT",
+    [72]  = "KEY_DELETE",                   [73]  = "KEY_HOME",
+    [74]  = "KEY_END",                      [75]  = "KEY_PAGEUP",
+    [76]  = "KEY_PAGEDOWN",                 [77]  = "KEY_BREAK",
+    [78]  = "KEY_LSHIFT",                   [79]  = "KEY_RSHIFT",
+    [80]  = "KEY_LALT",                     [81]  = "KEY_RALT",
+    [82]  = "KEY_LCONTROL",                 [83]  = "KEY_RCONTROL",
+    [84]  = "KEY_LWIN",                     [85]  = "KEY_RWIN",
+    [86]  = "KEY_APP",                      [87]  = "KEY_UP",
+    [88]  = "KEY_LEFT",                     [89]  = "KEY_DOWN",
+    [90]  = "KEY_RIGHT",                    [91]  = "KEY_F1",
+    [92]  = "KEY_F2",                       [93]  = "KEY_F3",
+    [94]  = "KEY_F4",                       [95]  = "KEY_F5",
+    [96]  = "KEY_F6",                       [97]  = "KEY_F7",
+    [98]  = "KEY_F8",                       [99]  = "KEY_F9",
+    [100] = "KEY_F10",                      [101] = "KEY_F11",
+    [102] = "KEY_F12",                      [103] = "KEY_CAPSLOCKTOGGLE",
+    [104] = "KEY_NUMLOCKTOGGLE",            [105] = "KEY_SCROLLLOCKTOGGLE",
+    [106] = "MOUSE_LEFT",                   [107] = "MOUSE_RIGHT",
+    [108] = "MOUSE_MIDDLE",                 [109] = "MOUSE_4",
+    [110] = "MOUSE_5",                      [111] = "MOUSE_WHEEL_UP",
+    [112] = "MOUSE_WHEEL_DOWN",             [113] = "BUTTON_DPAD_UP",
+    [114] = "BUTTON_DPAD_RIGHT",            [115] = "BUTTON_DPAD_DOWN",
+    [116] = "BUTTON_DPAD_LEFT",             [117] = "BUTTON_A",
+    [118] = "BUTTON_B",                     [119] = "BUTTON_X",
+    [120] = "BUTTON_Y",                     [121] = "BUTTON_SHOULDER_LEFT",
+    [122] = "BUTTON_SHOULDER_RIGHT",        [123] = "BUTTON_BACK",
+    [124] = "BUTTON_START",                 [125] = "BUTTON_STICK_LEFT",
+    [126] = "BUTTON_STICK_RIGHT",           [127] = "STICK1_RIGHT",
+    [128] = "STICK1_LEFT",                  [129] = "STICK1_DOWN",
+    [130] = "STICK1_UP",                    [131] = "BUTTON_TRIGGER_LEFT",
+    [132] = "BUTTON_TRIGGER_RIGHT",         [133] = "BUTTON_TRIGGER_LEFT_FULL",
+    [134] = "BUTTON_TRIGGER_RIGHT_FULL",    [135] = "STICK2_RIGHT",
+    [136] = "STICK2_LEFT",                  [137] = "STICK2_DOWN",
+    [138] = "STICK2_UP",
+}
+
+string function dtool_keycodeToString( int key ){
+    if( key in BTN_NAMES )
+        return BTN_NAMES[ key ]
+    return "UNKNOWN_BUTTON(" + key + ")"
+}
+
+int function dtool_HEXDigit( string digit ){
+    array<string> HEXVALUES = [ "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F" ]
+    var index = HEXVALUES.find( digit )
+
+    if ( index == null )
+        return -1
+
+    return expect int( index )
+}
+
+vector function dtool_HEXtoRGB( string HEX ){
+    HEX = HEX.toupper()
+
+    if ( HEX.len() > 0 && HEX.slice( 0, 1 ) == "#" )
+        HEX = HEX.slice( 1, HEX.len() )
+
+    if ( HEX.len() == 3 )
+        HEX = HEX.slice( 0, 1 ) + HEX.slice( 0, 1 ) +
+              HEX.slice( 1, 2 ) + HEX.slice( 1, 2 ) +
+              HEX.slice( 2, 3 ) + HEX.slice( 2, 3 )
+
+    if ( HEX.len() != 6 )
+        return < 0, 0, 0 >
+
+    int r1 = dtool_HEXDigit( HEX.slice( 0, 1 ) )
+    int r2 = dtool_HEXDigit( HEX.slice( 1, 2 ) )
+    int g1 = dtool_HEXDigit( HEX.slice( 2, 3 ) )
+    int g2 = dtool_HEXDigit( HEX.slice( 3, 4 ) )
+    int b1 = dtool_HEXDigit( HEX.slice( 4, 5 ) )
+    int b2 = dtool_HEXDigit( HEX.slice( 5, 6 ) )
+
+    if ( r1 < 0 || r2 < 0 || g1 < 0 || g2 < 0 || b1 < 0 || b2 < 0 )
+        return < 0, 0, 0 >
+
+    return <
+        r1 * 16 + r2,
+        g1 * 16 + g2,
+        b1 * 16 + b2
+    >
+}
+
+void function dtool_debugPrint( DPrintData DPD, var thing ){
+    string title = DPD.title
+
+    switch( typeof( DPD.color ) ){
+        case "vector":
+            break
+        case "string":
+            DPD.color = dtool_HEXtoRGB( string( DPD.color ) )
+            break
+        default:
+            return
+    }
+
+    string ANSI = format( "\x1b[38;2;%i;%i;%im", DPD.color.x, DPD.color.y, DPD.color.z )
+    print( format( "%s[%s] %s", ( DPD.allocconsole ? ANSI : "" ), title, string( thing ) ) )
 }
 
 //< 131, 56, 236 >, < 255, 190, 11 >
@@ -252,6 +461,8 @@ vector function dtool_getRandomColorVector(){
 }
 
 void function dtool_printLogo( LogoData LD ){
+    if( !GetConVarBool( "cv_tools_printLogos" ) )
+        return
 
     array<string> logo = LD.logo
     int length = logo.len()
@@ -308,7 +519,7 @@ vector function dtool_lerp( float cur, float max, vector v_start, vector v_end )
 void function dtool_waitForValidGamestate( int gamestate, void functionref() fn_after ){
     void functionref() ref = void function() : ( gamestate, fn_after ){
         while( GetMapName() == "mp_lobby" ) wait 1
-        while( GetGameState() < gamestate ) WaitFrame()
+        while( GetGameState() < gamestate ) wait 0
         fn_after()
     }
 
@@ -384,14 +595,16 @@ void function handleButtonPress( entity player, KeyStates KS, float threshold, v
     press_long()
 }
 
-void function dtool_advancedButtonPress( KeyStates KS, int KEY, float threshold, void functionref() press_short, void functionref() press_long ) {
+void function dtool_advancedButtonPress( KeyStates KS, int KEY, float threshold, void functionref() press_short, void functionref() press_long, void functionref() release = null ) {
     RegisterButtonPressedCallback( KEY, void function( entity player ) : ( KS, threshold, press_short, press_long ) {
         if( !KS.TOGGLING )
             thread handleButtonPress( player, KS, threshold, press_short, press_long )
     })
 
-    RegisterButtonReleasedCallback( KEY, void function( entity player ) : ( KS ){
+    RegisterButtonReleasedCallback( KEY, void function( entity player ) : ( KS, release ){
         KS.HAS_TOGGLED = true
+        if( release != null )
+            thread release()
     })
 }
 
@@ -424,8 +637,8 @@ string function dtool_getClanTagByName( string player ){
     if( playername.find( "]" ) == null )
         return ""
 
-    var index_seperator = playername.find( " " )
-    string tag = playername.slice( 1, index_seperator-1 )
+    var index_seperator = playername.find( "]" )
+    string tag = playername.slice( 1, index_seperator )
 
     return tag
 }
@@ -508,6 +721,17 @@ table function dtool_getCurrentDate(){
     return {}
 }
 
+table function dtool_getUnixDifference( int unix_start, int unix_end ){
+    int diff = unix_end - unix_start
+    table tp = GetUnixTimeParts( diff )
+
+    tp["year"]  -= 1970
+    tp["month"] -= 1
+    tp["day"]   -= 1
+
+    return tp
+}
+
 vector function dtool_normalizeRGB( vector RGB ){
     float R = RGB.x / 255
     float G = RGB.y / 255
@@ -575,6 +799,8 @@ void function dtool_waitUntilAllThreadsFinished( array< void functionref() > thr
 }
 
 bool function dtool_isEnemy( entity ent ){
+    if( ent.IsWorld() )
+        return false
     return ( ent.GetTeam() != GetLocalClientPlayer().GetTeam() )
 }
 
@@ -733,20 +959,22 @@ string function dtool_stripWhitespaces( string message ){
 }
 
 string function dtool_stripANSI( string message ){
-    while( true ){
+    for(;;){
         var escIndex = message.find( "\x1b" )
         if( !IsValid( escIndex ) )
             return message
         expect int( escIndex )
 
-        var escMIndex = message.find( "m" )
+        var escMIndex = message.find( "m", escIndex )
         if( !IsValid( escMIndex ) )
             return message
         expect int( escMIndex )
 
-        message = message.slice( 0, escIndex ) + message.slice( escMIndex + 1 , message.len() )
-    }
+        if( escMIndex <= escIndex )
+            return message
 
+        message = message.slice( 0, escIndex ) + message.slice( escMIndex + 1, message.len() )
+    }
     return message
 }
 #endif
